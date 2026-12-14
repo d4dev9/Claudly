@@ -18,7 +18,7 @@ A native desktop widget for Windows built in Rust. Keep track of your Claude Pla
 ## Quick Start
 
 ### Download
-Grab the latest `claudly-windows-x86_64.exe` from **Releases** and run it — no installer required.
+Grab the latest `claudly-windows-x86_64.exe` from [Releases](https://github.com/d4dev9/Claudly/releases/latest) and run it — no installer required.
 
 ### Build from source
 Requires Windows 10/11, [Rust](https://rustup.rs), and Visual Studio C++ Build Tools:
@@ -39,4 +39,4 @@ The standalone binary is generated at `target\release\claudly.exe`.
 
 ---
 
-> Independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
+> Independent project, not affiliated with or endorsed by Anthropic.

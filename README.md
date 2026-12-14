@@ -1,6 +1,9 @@
+
 # Claudly
 
 A native desktop widget for Windows built in Rust. Keep track of your Claude Plan limits and API spend in real time.
+
+<img width="1344" height="756" alt="claudly-v1-banner" src="https://github.com/user-attachments/assets/3492fda3-c025-43f5-b956-f2f2a84c3ced" />
 
 ---
 

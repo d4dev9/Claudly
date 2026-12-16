@@ -10,10 +10,10 @@ Claudly is a lightweight desktop app written in Rust that keeps your Claude plan
 
 ## Features
 
-- **Compact & Expandable** — Switch between a minimal floating summary widget and a full analytics panel with 7 day trends, 30 day heatmaps, and per model/project breakdowns.
-- **Plan & API Visibility** — Monitor 5 hour and weekly plan quotas (`Claude Code`, `Chats`, `Cowork`), local Claude Code usage, or real organization spend via Claude Console.
-- **Bilingual Interface** — Seamless support for English and Spanish (`EN` / `ES`).
-- **Privacy First** — Runs locally as a standalone executable with zero telemetry and OS level credential protection.
+- **Compact & Expandable:** Switch between a minimal floating summary widget and a full analytics panel with 7 day trends, 30 day heatmaps, and per model/project breakdowns.
+- **Plan & API Visibility:** Monitor 5 hour and weekly plan quotas (`Claude Code`, `Chats`, `Cowork`), local Claude Code usage, or real organization spend via Claude Console.
+- **Bilingual Interface:** Seamless support for English and Spanish (`EN` / `ES`).
+- **Privacy First:** Runs locally as a standalone executable with zero telemetry and OS level credential protection.
 
 ---
 

@@ -1,45 +1,51 @@
-
 # Claudly
 
-A native desktop widget for Windows built in Rust. Keep track of your Claude Plan limits and API spend in real time.
+**Real-time Claude usage and spend monitoring, built natively for Windows.**
+
+Claudly is a lightweight desktop app written in Rust that keeps your Claude plan limits, API spend, and daily activity visible at a glance, quietly, privately, and without the overhead of a browser based app.
 
 <img width="1344" height="756" alt="claudly-v1-banner" src="https://github.com/user-attachments/assets/3492fda3-c025-43f5-b956-f2f2a84c3ced" />
 
 ---
 
-## Why Claudly?
+## Features
 
-- **Instant glance, zero clutter** — A compact floating widget with a 7-day activity curve, live token counter, top model, and a one-click toggle between **API** and **Plan** views.
-- **Full breakdown on demand** — Expand anytime to see 5-hour & weekly plan limits with reset countdowns, per-model and per-product usage (`Claude Code`, `Chats`, `Cowork`), Claude Console real spend, and a 30-day heatmap or bar chart.
-- **Designed to feel native** — 4 live themes (**Dark**, **Light**, **Glass** with native Windows Acrylic blur, and **Gradient**), custom title bar with **Always-on-top Pin**, remembered window position, and bilingual UI (`ES` / `EN`).
-- **Stays out of your way** — Lives quietly in your system tray, starts with Windows if you want, and sends native desktop alerts when your 5-hour session hits 75%, 90%, 100%, or resets.
-- **Clawd reacts live** — Your companion shifts state as you work, spin up subagents, go idle, or approach your plan limits.
-- **Private by design** — Single native executable, zero telemetry, zero third-party servers. Credentials are encrypted natively with Windows DPAPI.
+- **Compact & Expandable** — Switch between a minimal floating summary widget and a full analytics panel with 7 day trends, 30 day heatmaps, and per model/project breakdowns.
+- **Plan & API Visibility** — Monitor 5 hour and weekly plan quotas (`Claude Code`, `Chats`, `Cowork`), local Claude Code usage, or real organization spend via Claude Console.
+- **Bilingual Interface** — Seamless support for English and Spanish (`EN` / `ES`).
+- **Privacy First** — Runs locally as a standalone executable with zero telemetry and OS level credential protection.
 
 ---
 
-## Quick Start
+## Getting Started
 
 ### Download
-Grab the latest `claudly-windows-x86_64.exe` from [Releases](https://github.com/d4dev9/Claudly/releases/latest) and run it — no installer required.
+Download the latest Windows release from the [Releases](https://github.com/d4dev9/Claudly/releases/latest) page and launch the executable directly — no installation required.
 
-### Build from source
+### Build from Source
 Requires Windows 10/11, [Rust](https://rustup.rs), and Visual Studio C++ Build Tools:
 
 ```powershell
 cargo build --release
 ```
 
-The standalone binary is generated at `target\release\claudly.exe`.
+---
+
+## Supported Integrations
+
+- **Claude Code (Local)** — Automatic local usage tracking out of the box.
+- **Claude Account** — Optional sign in or local `statusLine` integration for real-time session and weekly plan quotas.
+- **Claude Console** — Optional organization Admin API Key connection for authoritative API usage and cost reporting.
 
 ---
 
-## Connect Your Usage
+## Documentation & Policies
 
-- **Local Claude Code logs** — Works automatically out of the box.
-- **Claude Account (OAuth)** or **Claude Code `statusLine`** — Real-time 5-hour & weekly plan limits, plan badge (`Pro`, `Max`, `Ultra`), and per-model/product breakdown.
-- **Claude Console (Admin API Key)** — Real 30-day API spend and token reports directly from your organization.
+- [FAQ](docs/FAQ.md)
+- [Privacy Policy](docs/PRIVACY.md)
+- [Security Policy](docs/SECURITY.md)
+- [Terms of Use](docs/TERMS.md)
 
 ---
 
-> Independent project, not affiliated with or endorsed by Anthropic.
+*Claudly is an independent community project and is not affiliated with, endorsed by, or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.*

@@ -33,9 +33,9 @@ cargo build --release
 
 ## Supported Integrations
 
-- **Claude Code (Local)** — Automatic local usage tracking out of the box.
-- **Claude Account** — Optional sign in or local `statusLine` integration for real-time session and weekly plan quotas.
-- **Claude Console** — Optional organization Admin API Key connection for authoritative API usage and cost reporting.
+- **Claude Code (Local):** Automatic local usage tracking out of the box.
+- **Claude Account:** Optional sign in or local `statusLine` integration for real-time session and weekly plan quotas.
+- **Claude Console:** Optional organization Admin API Key connection for authoritative API usage and cost reporting.
 
 ---
 
@@ -48,4 +48,4 @@ cargo build --release
 
 ---
 
-*Claudly is an independent community project and is not affiliated with, endorsed by, or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.*
+*Claudly is an independent community project and is not affiliated with, endorsed by, or sponsored by Anthropic.*

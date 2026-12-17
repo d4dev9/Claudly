@@ -6,14 +6,14 @@ We take the security of Claudly and the protection of user credentials seriously
 
 ## 1. Security Architecture
 
-- **OS-Level Credential Protection:** Any authentication tokens or API keys you choose to connect are encrypted at rest using Windows native data protection mechanisms scoped to your user account. Credentials are never intentionally persisted in plaintext.
+- **OS-Level Credential Protection:** Any authentication tokens or API keys you choose to connect are protected at rest using native operating system security mechanisms scoped to your user account (Windows DPAPI on Windows, Secret Service keyring with strict user-only file permissions on Linux).
 - **Transport Security:** All optional external connections require encrypted HTTPS transport and validate destination endpoints before transmitting credentials.
 - **Least Privilege:** Claudly runs strictly under standard user privileges and does not require administrator elevation to operate or configure startup behavior.
 - **Data Integrity:** Local configuration and state updates are written atomically to prevent corruption in the event of unexpected interruption.
 
 ## 2. Verifying Official Releases
 
-Official Windows binaries are built and published exclusively through automated GitHub Actions workflows and accompanied by cryptographic checksums (`SHA256SUMS.txt`). Users are encouraged to verify downloaded binaries against the published checksums prior to execution.
+Official Windows and Linux binaries are built and published exclusively through automated GitHub Actions workflows and accompanied by cryptographic checksums (`SHA256SUMS.txt`). Users are encouraged to verify downloaded binaries against the published checksums prior to execution.
 
 ## 3. Supported Versions
 

@@ -1,6 +1,6 @@
 # Claudly
 
-**Real-time Claude usage and spend monitoring, built natively for Windows.**
+**Real-time Claude usage and spend monitoring, built natively for Windows and Linux.**
 
 Claudly is a lightweight desktop app written in Rust that keeps your Claude plan limits, API spend, and daily activity visible at a glance, quietly, privately, and without the overhead of a browser based app.
 
@@ -20,12 +20,12 @@ Claudly is a lightweight desktop app written in Rust that keeps your Claude plan
 ## Getting Started
 
 ### Download
-Download the latest Windows release from the [Releases](https://github.com/d4dev9/Claudly/releases/latest) page and launch the executable directly — no installation required.
+Download the latest release for **Windows** (`.exe`) or **Linux** (`.tar.gz`) from the [Releases](https://github.com/d4dev9/Claudly/releases/latest) page and run it directly — no installer required.
 
 ### Build from Source
-Requires Windows 10/11, [Rust](https://rustup.rs), and Visual Studio C++ Build Tools:
+Requires [Rust](https://rustup.rs) (plus Visual Studio C++ Build Tools on Windows, or GTK3 / AppIndicator development libraries on Linux):
 
-```powershell
+```sh
 cargo build --release
 ```
 

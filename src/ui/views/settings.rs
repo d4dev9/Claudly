@@ -32,10 +32,15 @@ impl App {
         if autostart::is_supported() {
             card(ui, |ui| {
                 muted(ui, self.tr("Sistema", "System"));
+                let startup_title = if cfg!(target_os = "windows") {
+                    self.tr("Iniciar con Windows", "Start with Windows")
+                } else {
+                    self.tr("Iniciar con el sistema", "Start on login")
+                };
                 if choice(
                     ui,
                     self.autostart_enabled,
-                    self.tr("Iniciar con Windows", "Start with Windows"),
+                    startup_title,
                     self.tr("Abre Claudly automáticamente al iniciar sesión", "Launch Claudly automatically on sign-in"),
                 ) {
                     let next = !self.autostart_enabled;

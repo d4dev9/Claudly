@@ -21,12 +21,12 @@ All external communication occurs strictly between your device and Anthropic's o
 
 ## 4. Local Storage & Retention
 
-Application preferences, cached summaries, and optional credentials are stored exclusively in your local Windows user profile directory (`%APPDATA%\Claudly\`). Sensitive credentials are protected using native operating system encryption tied to your Windows user account.
+Application preferences, cached summaries, and optional credentials are stored exclusively in your local user configuration directory (`%APPDATA%\Claudly\` on Windows, `~/.config/Claudly/` on Linux). Sensitive credentials are protected using native operating system security mechanisms tied to your user account.
 
 ## 5. Data Control & Removal
 
 You retain full control over all locally stored data at any time. To remove all information associated with Claudly:
 
-1. Disconnect any linked integrations and disable **Start with Windows** in **Settings**.
+1. Disconnect any linked integrations and disable startup on login in **Settings**.
 2. Exit the application from the system tray.
-3. Delete the `%APPDATA%\Claudly\` directory.
+3. Delete the local Claudly configuration directory (`%APPDATA%\Claudly\` on Windows or `~/.config/Claudly/` on Linux).

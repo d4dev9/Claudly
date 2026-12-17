@@ -10,6 +10,7 @@ pub fn tier_for_pct(pct: f64) -> u8 {
     }
 }
 
+#[cfg(any(target_os = "windows", test))]
 pub fn xml_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -52,7 +53,17 @@ pub fn send(title: &str, body: &str) {
                 .status();
         });
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        let title = title.to_string();
+        let body = body.to_string();
+        let _ = std::thread::Builder::new().name("notify".into()).spawn(move || {
+            let _ = std::process::Command::new("notify-send")
+                .args(["-a", "Claudly", "--", &title, &body])
+                .status();
+        });
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         let _ = (title, body);
     }

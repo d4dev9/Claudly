@@ -27,3 +27,26 @@ jobs:
         run: cargo test --manifest-path crates/claudly-core/Cargo.toml
       - name: Release build
         run: cargo build --release
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (claudly)
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Clippy (claudly-core)
+        run: cargo clippy --manifest-path crates/claudly-core/Cargo.toml --all-targets -- -D warnings
+      - name: Tests (claudly)
+        run: cargo test
+      - name: Tests (claudly-core)
+        run: cargo test --manifest-path crates/claudly-core/Cargo.toml
+      - name: Release build
+        run: cargo build --release

@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use crate::infra::config::Endpoints;
 use crate::infra::http::{encode_uri_component, now_ms, parse_retry_after_ms, ApiError, Http, Ureq};
-use crate::infra::storage::{read_private_secret, write_atomic, write_private_secret};
+use crate::infra::storage::{read_private_secret, remove_private_secret, write_atomic, write_private_secret};
 use crate::services::auth;
 use std::fmt;
 
@@ -126,7 +126,7 @@ impl ConsoleClient {
 
     pub fn clear(&mut self) {
         self.key = None;
-        let _ = fs::remove_file(&self.key_path);
+        remove_private_secret(&self.key_path);
     }
 
     fn get_paginated(&self, base_url: &str, api_key: &str) -> Result<Vec<Value>, ApiError> {

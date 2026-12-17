@@ -1,20 +1,24 @@
+#[cfg(target_os = "windows")]
 use base64::engine::general_purpose::STANDARD;
+#[cfg(target_os = "windows")]
 use base64::Engine as _;
 use std::fs;
 use std::io::{Error, ErrorKind, Result, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{compiler_fence, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 const DPAPI_PREFIX: &str = "DPAPI:";
+const KEYRING_PREFIX: &str = "KEYRING:";
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
+#[cfg(any(target_os = "windows", test))]
 pub fn zero_bytes(buf: &mut [u8]) {
     for b in buf.iter_mut() {
         unsafe {
             std::ptr::write_volatile(b, 0);
         }
     }
-    compiler_fence(Ordering::SeqCst);
+    std::sync::atomic::compiler_fence(Ordering::SeqCst);
 }
 
 fn temp_path(path: &Path) -> PathBuf {
@@ -198,6 +202,61 @@ mod dpapi {
     }
 }
 
+#[cfg(target_os = "linux")]
+mod linux_keyring {
+    use std::io::Write;
+    use std::path::Path;
+    use std::process::{Command, Stdio};
+
+    pub fn account_key(path: &Path) -> String {
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("secret")
+            .to_string()
+    }
+
+    pub fn store(key: &str, plaintext: &[u8]) -> bool {
+        let Ok(mut child) = Command::new("secret-tool")
+            .args(["store", "--label=Claudly", "service", "claudly", "account", key])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        else {
+            return false;
+        };
+        if let Some(mut stdin) = child.stdin.take() {
+            if stdin.write_all(plaintext).is_err() {
+                return false;
+            }
+        }
+        child.wait().map(|s| s.success()).unwrap_or(false)
+    }
+
+    pub fn lookup(key: &str) -> Option<String> {
+        let out = Command::new("secret-tool")
+            .args(["lookup", "service", "claudly", "account", key])
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        String::from_utf8(out.stdout).ok().filter(|s| !s.is_empty())
+    }
+
+    pub fn clear(key: &str) {
+        let _ = Command::new("secret-tool")
+            .args(["clear", "service", "claudly", "account", key])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
 pub fn write_private_secret(path: &Path, plaintext: &[u8]) -> Result<()> {
     #[cfg(target_os = "windows")]
     {
@@ -206,7 +265,16 @@ pub fn write_private_secret(path: &Path, plaintext: &[u8]) -> Result<()> {
         let encoded = format!("{DPAPI_PREFIX}{}", STANDARD.encode(cipher));
         write_private(path, encoded.as_bytes())
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        let key = linux_keyring::account_key(path);
+        if linux_keyring::store(&key, plaintext) {
+            let marker = format!("{KEYRING_PREFIX}{key}");
+            return write_private(path, marker.as_bytes());
+        }
+        write_private(path, plaintext)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         write_private(path, plaintext)
     }
@@ -230,7 +298,31 @@ pub fn read_private_secret(path: &Path) -> Result<String> {
             return Err(Error::new(ErrorKind::InvalidData, "dpapi unsupported"));
         }
     }
+    if let Some(key) = raw.strip_prefix(KEYRING_PREFIX) {
+        #[cfg(target_os = "linux")]
+        {
+            return linux_keyring::lookup(key.trim())
+                .ok_or_else(|| Error::new(ErrorKind::InvalidData, "keyring lookup failed"));
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = key;
+            return Err(Error::new(ErrorKind::InvalidData, "keyring unsupported"));
+        }
+    }
     Ok(raw)
+}
+
+pub fn remove_private_secret(path: &Path) {
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(raw) = fs::read_to_string(path) {
+            if let Some(key) = raw.strip_prefix(KEYRING_PREFIX) {
+                linux_keyring::clear(key.trim());
+            }
+        }
+    }
+    let _ = fs::remove_file(path);
 }
 
 #[cfg(test)]
@@ -251,6 +343,8 @@ mod tests {
             assert!(!raw_on_disk.contains("secret-value"));
         }
         assert_eq!(read_private_secret(&path).unwrap(), payload);
+        remove_private_secret(&path);
+        assert!(!path.exists());
     }
 
     #[test]

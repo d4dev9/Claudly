@@ -1,11 +1,19 @@
 use std::path::Path;
 
 pub fn is_supported() -> bool {
-    cfg!(target_os = "windows")
+    cfg!(any(target_os = "windows", target_os = "linux"))
 }
 
 pub fn format_command(exe: &Path) -> String {
     format!("\"{}\"", exe.display())
+}
+
+#[cfg(any(target_os = "linux", test))]
+pub fn desktop_entry(exe: &Path) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nVersion=1.0\nName=Claudly\nComment=Claude usage monitor\nExec={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
+        format_command(exe)
+    )
 }
 
 #[cfg(target_os = "windows")]
@@ -127,12 +135,49 @@ mod win {
     }
 }
 
+#[cfg(target_os = "linux")]
+mod linux {
+    use super::desktop_entry;
+    use crate::infra::storage::write_atomic;
+    use std::io::ErrorKind;
+    use std::path::PathBuf;
+
+    fn entry_path() -> Option<PathBuf> {
+        let base = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
+        Some(base.join("autostart").join("claudly.desktop"))
+    }
+
+    pub fn is_enabled() -> bool {
+        entry_path().is_some_and(|p| p.exists())
+    }
+
+    pub fn set_enabled(enable: bool) -> Result<(), String> {
+        let path = entry_path().ok_or_else(|| "missing XDG config directory".to_string())?;
+        if enable {
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            write_atomic(&path, desktop_entry(&exe).as_bytes()).map_err(|e| e.to_string())
+        } else {
+            match std::fs::remove_file(&path) {
+                Ok(()) => Ok(()),
+                Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+                Err(e) => Err(e.to_string()),
+            }
+        }
+    }
+}
+
 pub fn is_enabled() -> bool {
     #[cfg(target_os = "windows")]
     {
         win::is_enabled()
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        linux::is_enabled()
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         false
     }
@@ -143,7 +188,11 @@ pub fn set_enabled(enable: bool) -> Result<(), String> {
     {
         win::set_enabled(enable)
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        linux::set_enabled(enable)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         let _ = enable;
         Ok(())
@@ -159,5 +208,14 @@ mod tests {
     fn quotes_executable_path_for_registry() {
         let p = PathBuf::from(r"C:\Program Files\Claudly\claudly.exe");
         assert_eq!(format_command(&p), r#""C:\Program Files\Claudly\claudly.exe""#);
+    }
+
+    #[test]
+    fn formats_linux_desktop_entry() {
+        let p = PathBuf::from("/usr/local/bin/claudly");
+        let entry = desktop_entry(&p);
+        assert!(entry.contains("[Desktop Entry]"));
+        assert!(entry.contains("Exec=\"/usr/local/bin/claudly\""));
+        assert!(entry.contains("X-GNOME-Autostart-enabled=true"));
     }
 }

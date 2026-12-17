@@ -4,13 +4,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fmt;
-use std::fs;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 
 use crate::infra::config::{Config, Endpoints};
 use crate::infra::http::{encode_uri_component, now_ms, parse_date, parse_retry_after_ms, ApiError, Http, Response, Result};
-use crate::infra::storage::{read_private_secret, write_private_secret};
+use crate::infra::storage::{read_private_secret, remove_private_secret, write_private_secret};
 
 pub const SCOPE: &str = "org:create_api_key user:profile user:inference";
 pub const UA: &str = "claude-cli/2.1.181 (external, cli)";
@@ -244,7 +243,7 @@ impl Auth {
         self.tokens = None;
         self.profile = None;
         self.unreadable = false;
-        let _ = fs::remove_file(&self.token_path);
+        remove_private_secret(&self.token_path);
     }
 
     pub fn cancel_pending(&mut self) {
@@ -456,6 +455,7 @@ impl Auth {
 mod tests {
     use super::*;
     use crate::infra::config::DEFAULT_CLIENT_ID;
+    use std::fs;
     use std::sync::{Arc, Mutex};
     use tempfile::TempDir;
 

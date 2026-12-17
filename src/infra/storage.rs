@@ -82,9 +82,9 @@ pub fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
             f.set_permissions(fs::Permissions::from_mode(0o600))?;
             f.write_all(bytes)?;
             f.sync_all()?;
-            return Ok(());
+            Ok(())
         }
-        #[allow(unreachable_code)]
+        #[cfg(not(unix))]
         {
             let mut f = opts.open(&tmp)?;
             f.write_all(bytes)?;
@@ -336,9 +336,9 @@ mod tests {
         let path = root.path().join("secret.json");
         let payload = r#"{"access_token":"secret-value"}"#;
         write_private_secret(&path, payload.as_bytes()).unwrap();
-        let raw_on_disk = fs::read_to_string(&path).unwrap();
         #[cfg(target_os = "windows")]
         {
+            let raw_on_disk = fs::read_to_string(&path).unwrap();
             assert!(raw_on_disk.starts_with(DPAPI_PREFIX));
             assert!(!raw_on_disk.contains("secret-value"));
         }

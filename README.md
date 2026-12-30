@@ -48,4 +48,4 @@ cargo build --release
 
 ---
 
-*Claudly is an independent community project and is not affiliated with, endorsed by, or sponsored by Anthropic.*
+*Claudly is an independent community project and is not affiliated with or sponsored by Anthropic.*
